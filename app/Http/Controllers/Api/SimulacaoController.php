@@ -9,6 +9,7 @@ use App\Models\ProdutoInvestimento;
 use App\Models\Simulacao;
 use App\Services\Finance\SimuladorRendaFixaService;
 use Illuminate\Http\JsonResponse;
+use App\Http\Resources\SimulacaoResource;
 
 class SimulacaoController extends Controller
 {
@@ -23,7 +24,7 @@ class SimulacaoController extends Controller
             ->latest()
             ->paginate(15);
 
-        return response()->json($simulacoes);
+        return SimulacaoResource::collection($simulacoes)->response();
     }
 
     public function show(Simulacao $simulacao): JsonResponse

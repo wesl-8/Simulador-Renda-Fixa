@@ -12,26 +12,43 @@ class StoreSimulacaoRequest extends FormRequest
         return true;
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    public function rules(): array
+protected function prepareForValidation(): void
+{
+    // Garante que campos calculados no servidor nunca entrem via request,
+    // mesmo que alguém os envie no JSON.
+    foreach ([
+        'total_investido',
+        'total_bruto',
+        'valor_impostos',
+        'total_liquido',
+        'total_investimentos',
+    ] as $campo) {
+        $this->request->remove($campo);
+    }
+}
+
+   public function rules(): array
     {
         return [
-            'produto_investimento_id' => ['nullable', 'integer', 'exists:produtos_investimento,id'],
-            'aporte_inicial' => ['required', 'numeric', 'min:0'],
-            'aporte_mensal' => ['nullable', 'numeric', 'min:0'],
-            'prazo_dias' => ['required', 'integer', 'min:1', 'max:36500'],
-            'tipo_rentabilidade' => ['required', 'string', Rule::in(['prefixado', 'percentual_cdi'])],
-            'valor_taxa' => ['required', 'numeric', 'min:0.0001'],
+            'produto_investimento_id' => ['nullable', 'integer', Rule::exists('produtos_investimento', 'id')],
+            'tipo_rentabilidade' => ['nullable', 'string', 'max:50'],
+            'valor_taxa' => ['nullable', 'numeric', 'min:0'],
             'taxa_cdi_anual' => [
                 'nullable',
-                'required_if:tipo_rentabilidade,percentual_cdi',
                 'numeric',
                 'min:0',
+                Rule::requiredIf(function () {
+                    $tipo = $this->input('tipo_rentabilidade');
+
+                    return $tipo === 'percentual_cdi'
+                        && blank($this->input('produto_investimento_id'));
+                }),
             ],
-            'tipo_liquidez' => ['required', 'string', Rule::in(['diaria', 'vencimento'])],
-            'isento_imposto' => ['nullable', 'boolean'],
+            'tipo_liquidez' => ['nullable', 'string', 'max:50'],
+            'isento_imposto' => ['sometimes', 'boolean'],
+            'aporte_inicial' => ['required', 'numeric', 'min:0'],
+            'aporte_mensal' => ['nullable', 'numeric', 'min:0'],
+            'prazo_dias' => ['required', 'integer', 'min:1'],
         ];
     }
 }

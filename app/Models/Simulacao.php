@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Ramsey\Uuid\Type\Decimal;
 
 class Simulacao extends Model
 {
@@ -24,6 +25,23 @@ class Simulacao extends Model
     'valor_impostos',
     'total_liquido',
 ];
+
+protected function casts(): array
+{
+    return[
+        'produto_investimento_id' => 'integer',
+        'valor_taxa' => 'decimal:4',
+        'taxa_cdi_anual' => 'decimal:4',
+        'isento_imposto' => 'boolean',
+        'aporte_inicial' =>  'decimal:2',
+        'aporte_mensal' => 'decimal:2',
+        'prazo_dias' => 'integer',
+        'total_investido' => 'decimal:2',
+            'total_bruto' => 'decimal:2',
+            'valor_impostos' => 'decimal:2',
+            'total_liquido' => 'decimal:2',
+        ];
+    }
 
 
     public function produtoInvestimento(): BelongsTo
